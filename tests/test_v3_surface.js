@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const ctx=vm.createContext({console,document:{readyState:'loading',addEventListener(){},getElementById(){return null}}});
+for(const f of ['app.js','vgov3_base.js','vgov3_pdf.js','vgov3.js','vgov32.js','fee6.js','surface-weather.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../docs',f),'utf8'),ctx,{filename:f});
+const run=s=>vm.runInContext(s,ctx),test=(s,expected)=>assert.deepEqual(JSON.parse(JSON.stringify(run(s))),expected),close=(s,v,tol=1e-8)=>assert.ok(Math.abs(run(s)-v)<tol,`${s} ${run(s)} != ${v}`);
+close('feeVpd(68,50)',1.16914063546,0.00001);test('feeVpd(68,100)',0);test('feeVpd(68,-9999)',null);test('feeVpd(null,50)',null);test('feeSurfaceSummary(68,50,0).HDWI',0);close('feeSurfaceSummary(68,50,10).HDWI',52.265262967,0.001);test('feeSurfaceSummary(68,50,-9999).HDWI',null);
+test('feeDryRank([9,12,20],26.36)',4);test('feeDryRank([9,12,20],1)',1);test('feeDryRank([9,12,12,20],12)',2);test('feeDryRank([],1)',null);
+run(`const st=[{id:'20503',name:'A'},{id:'20504',name:'B'}];const hours=st.flatMap(s=>Array.from({length:24},(_,i)=>({StationID:s.id,ObservationTime:'2020-08-15T'+String(i).padStart(2,'0')+':00:00Z',ObservationType:'O','Temperature(F)':i===12?100:68,'RelativeHumidity(%)':i===12?20:50,'WindSpeed(mph)':i===13?40:2})));const h=feeSurfaceHours(hours,st,'2020-08-15')`);
+test('h.hourly.length',24);close('h.daily[0].VPDmax',run('feeVpd(100,20)'));close('h.daily[0].HDWImax',run('feeSurfaceSummary(68,50,40).HDWI'));assert.ok(run('h.daily[0].HDWImax < feeSurfaceSummary(100,20,40).HDWI'));
+test("feeSurfaceHours(hours.slice(1),st,'2020-08-15').daily[0].VPDmax",null);test("feeSurfaceHours([...hours,{...hours[0],'Temperature(F)':90}],st,'2020-08-15').daily[0].HDWImax",null);test("feeSurfaceHours(hours,st,'2020-08-14').daily.length",0);test("feeSurfaceHours(hours.map(r=>({...r,ObservationType:'F'})),st,'2020-08-15').hourly.length",0);
+test("normalRow({StationID:'20503',Date:'2020-08-15',ObservationType:'O','TemperatureMax(F)':'68','RelativeHumidityMin(%)':'50','WindSpeedMax(mph)':'10','MeanVPD(kPa)':'999'},'weather').values.VPD",run('feeVpd(68,50)'));
+console.log('V3 VPD/HDWI units, concurrent maxima, missing data, duplicate conflict, observed-only, precipitation ties checks passed.');
+assert.equal(run('typeof feeGrowthAuc'),'undefined');
