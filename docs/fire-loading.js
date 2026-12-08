@@ -18,7 +18,7 @@
    const arrival=new Float32Array(w*h),texture=new Float32Array(w*h);let last=0;
    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,dx=x-ox,dy=y-oy,dist=Math.hypot(dx,dy),n=fbm(x/24,y/24,seed),fine=fbm(x/7,y/7,seed+91);arrival[i]=Math.max(0,dist*(.69+n*.62)+(n-.5)*max*.16*Math.min(1,dist/25));texture[i]=fine;last=Math.max(last,arrival[i]);}
    const img=ctx.createImageData(w,h),pix=img.data;
-   function paint(now){if(!running)return;const elapsed=now-started,t=Math.min(1,elapsed/9000),front=(1-Math.pow(1-t,1.25))*(last+26),pulse=elapsed/100;
+   function paint(now){if(!running)return;const elapsed=now-started,t=Math.min(1,elapsed/19000),front=(1-Math.pow(1-t,1.25))*(last+26),pulse=elapsed/100;
     for(let i=0;i<arrival.length;i++){const a=front-arrival[i],j=i*4,g=texture[i];if(a< -8){pix[j+3]=0;continue;}if(a<0){pix[j]=255;pix[j+1]=125;pix[j+2]=35;pix[j+3]=Math.round(110*(a+8)/8);continue;}
       const heat=Math.max(0,1-a/(12+g*18));if(heat>0){const flicker=.82+.18*Math.sin(pulse+i*.12);pix[j]=Math.round(85+170*heat);pix[j+1]=Math.round(22+193*heat*heat*flicker);pix[j+2]=Math.round(14+75*heat*heat);pix[j+3]=Math.round(225+30*heat);}
       else{const ember=Math.max(0,g-.68)*Math.max(0,1-a/90);pix[j]=13+Math.round(g*11+ember*150);pix[j+1]=19+Math.round(g*9+ember*45);pix[j+2]=27+Math.round(g*8);pix[j+3]=255;}}
