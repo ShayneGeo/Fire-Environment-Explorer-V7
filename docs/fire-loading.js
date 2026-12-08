@@ -23,7 +23,7 @@
       const heat=Math.max(0,1-a/(12+g*18));if(heat>0){const flicker=.82+.18*Math.sin(pulse+i*.12);pix[j]=Math.round(85+170*heat);pix[j+1]=Math.round(22+193*heat*heat*flicker);pix[j+2]=Math.round(14+75*heat*heat);pix[j+3]=Math.round(225+30*heat);}
       else{const ember=Math.max(0,g-.68)*Math.max(0,1-a/90);pix[j]=13+Math.round(g*11+ember*150);pix[j+1]=19+Math.round(g*9+ember*45);pix[j+2]=27+Math.round(g*8);pix[j+3]=255;}}
     ctx.putImageData(img,0,0);if(t<1){frame=requestAnimationFrame(paint);}else{overlay.classList.add('fee-fire-settled');}
-   }frame=requestAnimationFrame(paint);
+   }frame=requestAnimationFrame(now=>{started=now;paint(now);});
  }
  setLoading=function(visible,title,detail){if(visible){const was=running;original(true,title,detail);clearTimeout(closeTimer);if(!was)begin();}else{if(!running){original(false,title,detail);return;}const end=()=>{running=false;cancelAnimationFrame(frame);overlay.classList.remove('fee-fire-active','fee-fire-settled');if(ctx)ctx.clearRect(0,0,canvas.width,canvas.height);original(false,title,detail);};clearTimeout(closeTimer);const remaining=reduced.matches?0:Math.max(0,1600-(performance.now()-started));if(remaining)closeTimer=setTimeout(end,remaining);else end();}};
 })();
